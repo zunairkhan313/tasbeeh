@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Live Tasbeeh Counter</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, #2d5a3a, #1e3b28);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            padding: 15px;
+        }
+
+        .tasbeeh-container {
+            background: #8b5a2b;
+            background-image: radial-gradient(circle at 30% 40%, #b87333, #6b3f1f);
+            padding: 30px 25px 40px 25px;
+            border-radius: 120px 120px 60px 60px;
+            box-shadow: 0 20px 30px rgba(0, 0, 0, 0.6), inset 0 2px 5px rgba(255, 215, 140, 0.6);
+            border: 2px solid #d4a76a;
+            position: relative;
+        }
+
+        /* Upper decorative cap */
+        .tasbeeh-container::before {
+            content: '';
+            position: absolute;
+            top: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 70px;
+            height: 20px;
+            background: #c19a6b;
+            border-radius: 40px 40px 0 0;
+            border: 2px solid #a57c52;
+            border-bottom: none;
+        }
+
+        /* Lower decorative cap */
+        .tasbeeh-container::after {
+            content: '';
+            position: absolute;
+            bottom: -15px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60px;
+            height: 25px;
+            background: #b88a4b;
+            border-radius: 0 0 30px 30px;
+            border: 2px solid #9b6e3a;
+            border-top: none;
+        }
+
+        .beads-row {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin: 15px 0;
+            flex-wrap: wrap;
+        }
+
+        .bead {
+            width: 45px;
+            height: 45px;
+            background: radial-gradient(circle at 30% 30%, #f8e0b0, #d6b07a);
+            border-radius: 50%;
+            box-shadow: 0 5px 0 #7b4f2b, 0 8px 10px rgba(0, 0, 0, 0.4);
+            border: 2px solid #ffe6b3;
+            transition: all 0.2s ease;
+            position: relative;
+        }
+
+        .bead.active {
+            background: radial-gradient(circle at 30% 30%, #ffd966, #e6b422);
+            box-shadow: 0 5px 0 #a96714, 0 0 20px #f9cb6b;
+            border-color: #fff8c6;
+            transform: scale(1.1);
+        }
+
+        .bead.active::after {
+            content: "●";
+            color: #ffecb3;
+            font-size: 12px;
+            position: absolute;
+            top: 5px;
+            left: 50%;
+            transform: translateX(-50%);
+            text-shadow: 0 0 5px gold;
+        }
+
+        .counter-section {
+            background: #2e1f12;
+            border-radius: 80px;
+            padding: 20px 15px;
+            margin: 20px 0 15px 0;
+            border: 3px solid #b48b4c;
+            box-shadow: inset 0 0 10px #1f140c, 0 10px 5px #3d2b17;
+        }
+
+        .counter-display {
+            background: #1f3a2b;
+            color: #e2dcc7;
+            font-size: 4rem;
+            font-weight: bold;
+            text-align: center;
+            padding: 10px 20px;
+            border-radius: 50px;
+            font-family: 'Courier New', monospace;
+            text-shadow: 0 0 8px #b7e0b0;
+            box-shadow: inset 0 0 15px #0e1f15, 0 5px 0 #0b2b1a;
+            letter-spacing: 5px;
+            border: 2px solid #7faa7a;
+            word-break: break-word;
+        }
+
+        .buttons {
+            display: flex;
+            justify-content: center;
+            gap: 25px;
+            margin: 20px 0 5px 0;
+        }
+
+        .btn {
+            width: 75px;
+            height: 75px;
+            border-radius: 50%;
+            border: none;
+            font-size: 3.5rem;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 8px 0 #4d3a24, 0 10px 20px rgba(0, 0, 0, 0.3);
+            transition: all 0.1s ease;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            background: #cc9f5f;
+            text-shadow: 0 2px 0 #6b4e2b;
+            border: 2px solid #ffda9e;
+        }
+
+        .btn:active {
+            transform: translateY(6px);
+            box-shadow: 0 2px 0 #4d3a24, 0 5px 12px rgba(0, 0, 0, 0.4);
+        }
+
+        .btn.plus {
+            background: #2d8642;
+        }
+
+        .btn.minus {
+            background: #b13e3e;
+            font-size: 4rem;
+        }
+
+        .btn.reset {
+            background: #5f4c3b;
+            font-size: 2rem;
+            width: 60px;
+            height: 60px;
+            margin-top: 10px;
+        }
+
+        .btn:disabled {
+            opacity: 0.4;
+            transform: translateY(0);
+            box-shadow: 0 4px 0 #4d3a24;
+            cursor: not-allowed;
+        }
+
+        .footer {
+            display: flex;
+            justify-content: center;
+            margin-top: 10px;
+        }
+
+        .tassel {
+            width: 10px;
+            height: 40px;
+            background: #ad7e4c;
+            margin: 0 auto 10px;
+            border-radius: 5px;
+            box-shadow: 0 5px 0 #7b582e;
+        }
+
+        .tassel-end {
+            width: 25px;
+            height: 25px;
+            background: #a57134;
+            border-radius: 50%;
+            margin: 0 auto;
+            box-shadow: 0 5px 0 #6b4b24;
+            border: 2px solid #dba959;
+        }
+
+        @media (max-width: 450px) {
+            .bead {
+                width: 35px;
+                height: 35px;
+            }
+            .counter-display {
+                font-size: 3rem;
+            }
+            .btn {
+                width: 65px;
+                height: 65px;
+                font-size: 3rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="tasbeeh-container">
+        <!-- Beads (7 beads for visual appeal) -->
+        <div class="beads-row">
+            <div class="bead" id="bead1"></div>
+            <div class="bead" id="bead2"></div>
+            <div class="bead" id="bead3"></div>
+            <div class="bead" id="bead4"></div>
+            <div class="bead" id="bead5"></div>
+            <div class="bead" id="bead6"></div>
+            <div class="bead" id="bead7"></div>
+        </div>
+
+        <!-- Counter Section -->
+        <div class="counter-section">
+            <div class="counter-display" id="counter">0</div>
+        </div>
+
+        <!-- Control Buttons -->
+        <div class="buttons">
+            <button class="btn minus" id="decrement" aria-label="Decrease count">–</button>
+            <button class="btn plus" id="increment" aria-label="Increase count">+</button>
+        </div>
+
+        <!-- Reset Button with tassel design -->
+        <div class="tassel"></div>
+        <div class="footer">
+            <button class="btn reset" id="reset" aria-label="Reset counter">↻</button>
+        </div>
+        <div class="tassel-end"></div>
+    </div>
+
+    <script>
+        (function() {
+            // Get DOM elements
+            const counterElement = document.getElementById('counter');
+            const incrementBtn = document.getElementById('increment');
+            const decrementBtn = document.getElementById('decrement');
+            const resetBtn = document.getElementById('reset');
+            
+            // Get all beads
+            const beads = [
+                document.getElementById('bead1'),
+                document.getElementById('bead2'),
+                document.getElementById('bead3'),
+                document.getElementById('bead4'),
+                document.getElementById('bead5'),
+                document.getElementById('bead6'),
+                document.getElementById('bead7')
+            ];
+
+            // Counter state
+            let count = 0;
+            const MAX_BEADS = 7; // We have 7 beads
+
+            // Update UI function (counter and beads)
+            function updateUI() {
+                // Update counter display
+                counterElement.textContent = count;
+
+                // Update beads based on count modulo MAX_BEADS
+                const activeBeadIndex = count % MAX_BEADS;
+
+                // First remove active class from all beads
+                beads.forEach(bead => {
+                    bead.classList.remove('active');
+                });
+
+                // Add active class to the bead corresponding to current count
+                // But only if count > 0? We'll show 0 as no active bead (all normal)
+                if (count > 0) {
+                    // activeBeadIndex ranges 0 to 6, we want bead1 for index 0, bead2 for index 1, etc.
+                    beads[activeBeadIndex].classList.add('active');
+                }
+
+                // Disable decrement button if count is 0
+                decrementBtn.disabled = (count <= 0);
+            }
+
+            // Increment function
+            function increment() {
+                count++;
+                updateUI();
+            }
+
+            // Decrement function
+            function decrement() {
+                if (count > 0) {
+                    count--;
+                    updateUI();
+                }
+            }
+
+            // Reset function
+            function reset() {
+                count = 0;
+                updateUI();
+            }
+
+            // Attach event listeners
+            incrementBtn.addEventListener('click', increment);
+            decrementBtn.addEventListener('click', decrement);
+            resetBtn.addEventListener('click', reset);
+
+            // Initialize UI
+            updateUI();
+
+            // Keyboard support (optional)
+            document.addEventListener('keydown', (e) => {
+                if (e.key === '+' || e.key === '=') {
+                    e.preventDefault();
+                    increment();
+                } else if (e.key === '-' || e.key === '_') {
+                    e.preventDefault();
+                    decrement();
+                } else if (e.key === 'r' || e.key === 'R') {
+                    e.preventDefault();
+                    reset();
+                }
+            });
+        })();
+    </script>
+</body>
+</html>
